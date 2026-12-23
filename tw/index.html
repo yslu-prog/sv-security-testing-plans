@@ -138,11 +138,13 @@ input:focus,select:focus{outline:2px solid var(--brand);outline-offset:0}
 .chk{display:flex;gap:8px;align-items:center;color:var(--text)}
 form .btn{height:54px;font-size:16px}
 #book form .note{font-size:12px;color:var(--muted);margin:0}
+.sticky{display:none}
 footer{border-top:1px solid #1E4442;background:var(--ink);color:#90A5B1;font-size:13px;padding:24px 0}
 
 @media (max-width:1000px){.hero-art{position:relative;inset:auto;width:100%;max-width:none}.hero .wrap{padding-top:56px;padding-bottom:64px}}
 @media (max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr)}nav a:not(.btn){display:none}}
-@media (max-width:560px){.g4,form{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:34px}h2{font-size:28px}.band{padding:56px 0}form{padding:24px}.logo small{display:none}.swipe{display:block}.hs .t{display:none}.hs>span{padding:5px}.hs em{width:10px}}
+@media (max-width:560px){.g4,form{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:34px}h2{font-size:28px}.band{padding:56px 0}form{padding:24px}.logo small{display:none}.swipe{display:block}
+.sticky{display:block;position:fixed;left:0;right:0;bottom:0;z-index:10;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--ink);box-shadow:0 -4px 16px rgba(0,0,0,.2);transition:transform .2s}.sticky .btn{display:block}.sticky.hide{transform:translateY(110%)}body{padding-bottom:72px}.hs .t{display:none}.hs>span{padding:5px}.hs em{width:10px}}
 @media (prefers-reduced-motion:reduce){.hs>span{transition:none}.hs i::after{animation:none;opacity:0}}
 </style>
 </head>
@@ -190,7 +192,7 @@ footer{border-top:1px solid #1E4442;background:var(--ink);color:#90A5B1;font-siz
 <th style="width:32%"></th>
 <th class="mkt">一般市售<br>檢測 *</th>
 <th><small>PERIMETER</small><strong>外部防線</strong><span>網路上看得到的入口</span></th>
-<th class="hero-col"><small>VALIDATE</small><strong>實戰驗證</strong><span>登入後的系統與裝置</span><em class="tag">準備 PCI DSS</em></th>
+<th class="hero-col"><small>VALIDATE</small><strong>實戰驗證</strong><span>登入後的系統與裝置</span><em class="tag">有登入或付款功能</em></th>
 <th><small>SOURCE</small><strong>原碼深度</strong><span>程式碼與開源元件</span><em class="tag">Continuous Compliance</em></th>
 <th class="pqc"><small>QUANTUM-READY</small><strong>PQC 盤點</strong><span>可單獨購買或加購</span></th>
 </tr></thead>
@@ -292,6 +294,7 @@ footer{border-top:1px solid #1E4442;background:var(--ink);color:#90A5B1;font-siz
 <p class="eb">Why Secure Vectors</p>
 <h2>為什麼找我們？</h2>
 <div class="points">
+<div><b>AI 檢測，顧問逐項確認</b>AI 先大範圍找出可能的弱點，再由技術顧問逐項驗證、排除誤報，報告只留下真正要修的項目。</div>
 <div><b>檢測與稽核由同一團隊負責</b>我們同時是 PCI QSAC 稽核機構與 ISO/IEC 17025 實驗室，報告一開始就照稽核要看的方式寫。</div>
 <div><b>掃描報告直接可用</b>PCI SSC 認可 ASV 出具的報告，可直接作為 PCI DSS 證據，不必再找第二家重掃。</div>
 <div><b>不只交報告</b>QSA 解說結果、排出修補順序、修完再複測。每年協助 300+ 家企業完成 PCI DSS 驗證。</div>
@@ -322,6 +325,8 @@ footer{border-top:1px solid #1E4442;background:var(--ink);color:#90A5B1;font-siz
 </form>
 </div></section>
 
+<div class="sticky" id="sticky"><a class="btn" href="#book">預約 30 分鐘現況檢視</a></div>
+
 <footer><div class="wrap">© 安律國際資訊技術股份有限公司 Secure Vectors</div></footer>
 
 <script>
@@ -340,6 +345,10 @@ footer{border-top:1px solid #1E4442;background:var(--ink);color:#90A5B1;font-siz
   // plan buttons preselect the form
   var sel=document.getElementById('planSel');
   [].forEach.call(document.querySelectorAll('[data-plan]'),function(a){a.addEventListener('click',function(){sel.value=a.dataset.plan;});});
+
+  // hide the mobile bar while the hero buttons or the form are on screen
+  var bar=document.getElementById('sticky'),seen=new Set();
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?seen.add(e.target):seen.delete(e.target);});bar.classList.toggle('hide',seen.size>0);});[document.querySelector('.hero .cta'),document.getElementById('book')].forEach(function(el){io.observe(el);});}
 
   // shortcut: opens the visitor's mail app; replace with a form endpoint or CRM before ad traffic
   document.getElementById('bookForm').addEventListener('submit',function(e){
