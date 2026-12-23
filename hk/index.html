@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資安檢測方案｜PCI SSC 認可 ASV、滲透測試、ISO 27001、PQC｜香港｜安律</title>
+<meta name="description" content="由 PCI SSC 認可 ASV 與 ISO/IEC 17025 認證實驗室執行的資安檢測方案：外部防線、實戰驗證、原碼深度與後量子密碼盤點，報告對應 PCI DSS 與 ISO 27001。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=DM+Sans:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#005A5A;--deep:#0B4544;--ink:#0F2F2E;--text:#16302E;--muted:#4A6563;--line:#DCE2E0;--warm:#F9F7F4;--stone:#EEEDE9;--act:#B35900;--eb:#A35200;--eb-dark:#F6B24D;--pale:#BFE0DB}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--text);font:16px/1.7 "DM Sans","Noto Sans TC",system-ui,sans-serif}
+a{color:var(--brand)}
+h1,h2,h3{font-weight:500;margin:0;line-height:1.25;text-wrap:balance}
+h2{font-size:36px}
+.wrap{max-width:1312px;margin:0 auto;padding:0 24px}
+.band{padding:80px 0}
+.warm{background:var(--warm)}.stone{background:var(--stone)}
+.dark{background:var(--ink);color:#fff}
+.eb{font:14px/1 "DM Mono",monospace;text-transform:uppercase;letter-spacing:1px;color:var(--eb);margin:0 0 12px}
+.dark .eb,.hero .eb{color:var(--eb-dark)}
+.lead{color:var(--muted);max-width:760px;margin:12px 0 0}
+.dark .lead{color:var(--pale)}
+.btn{display:inline-block;font:inherit;font-weight:500;background:var(--act);color:#fff;text-decoration:none;padding:12px 24px;border:0;cursor:pointer;text-align:center}
+.btn:hover{background:#8F4700;color:#fff}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1px #fff}
+.btn.ghost:hover{background:rgba(255,255,255,.12)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+
+/* nav */
+header{border-bottom:1px solid var(--stone);background:#fff}
+header .wrap{height:64px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font:500 18px "DM Mono",monospace;letter-spacing:1px;color:var(--brand)}
+.logo small{font:14px "Noto Sans TC",sans-serif;color:var(--muted);letter-spacing:0;margin-left:6px}
+nav{display:flex;gap:24px;align-items:center;font-size:15px}
+nav a:not(.btn){text-decoration:none;color:var(--text)}
+
+/* hero */
+.hero{background:var(--brand);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{position:relative;padding-top:96px;padding-bottom:104px;pointer-events:none}
+.hero-copy{max-width:560px;pointer-events:auto}
+.hero h1{font-size:48px;word-break:keep-all}
+.hero .sub{margin:10px 0 0;font-size:26px;font-weight:500;color:var(--eb-dark)}
+.hero p{color:#E3F1EF}
+.hero .hint{font-size:15px;color:var(--pale)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hero-art{position:absolute;inset:0 -2% 0 auto;aspect-ratio:4/3;max-width:66%}
+.hero-art img{display:block;width:100%;height:100%;object-fit:cover;-webkit-mask-image:radial-gradient(ellipse 50% 54% at 54% 52%,#000 58%,rgba(0,0,0,.6) 76%,transparent 100%);mask-image:radial-gradient(ellipse 50% 54% at 54% 52%,#000 58%,rgba(0,0,0,.6) 76%,transparent 100%)}
+.hs{position:absolute;display:flex;align-items:center;text-decoration:none;transform:translate(-7px,-50%)}
+.hs.l{flex-direction:row-reverse;transform:translate(calc(-100% + 7px),-50%)}
+.hs i{position:relative;flex:none;width:14px;height:14px;border-radius:50%;background:var(--act);box-shadow:0 0 0 3px #fff,0 2px 6px rgba(15,47,46,.35)}
+.hs i::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--act);animation:hsp 2.2s ease-out infinite}
+.hs em{flex:none;width:22px;height:2px;background:var(--brand)}
+.hs>span{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;padding:5px 12px 5px 5px;border-radius:999px;box-shadow:0 4px 14px rgba(15,47,46,.2);white-space:nowrap;transition:background .15s,color .15s}
+.hs>span b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font:500 11px "DM Mono",monospace}
+.hs:hover>span,.hs:focus-visible>span{background:var(--brand);color:#fff}
+.hs:hover>span b,.hs:focus-visible>span b{background:#fff;color:var(--brand)}
+@keyframes hsp{from{transform:scale(.5);opacity:.8}to{transform:scale(1.5);opacity:0}}
+
+/* proof strip */
+.proof{background:var(--deep);color:#fff}
+.proof .g4{padding:28px 24px}
+.proof b{display:block;font-weight:500}
+.proof span{font-size:14px;color:var(--pale)}
+
+/* plans */
+.asv{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;margin:28px 0 20px;padding:16px 20px;background:#fff;border-left:4px solid var(--brand);text-decoration:none;color:var(--text)}
+.asv strong{color:var(--brand);font-weight:500}
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:16px}
+.bar p{margin:0;color:var(--muted)}
+.tbtn{background:#fff;border:1px solid #86989E;padding:8px 16px;font-family:inherit;font-weight:500;font-size:14px;color:var(--brand);cursor:pointer}
+.tablebox{overflow-x:auto;background:#fff;box-shadow:0 4px 15px rgba(27,49,57,.13)}
+.cmp{border-collapse:collapse;width:100%;min-width:860px}
+.cmp th,.cmp td{padding:10px;border-bottom:1px solid var(--line);text-align:center;font-size:15px}
+.cmp th:first-child,.cmp td:first-child{text-align:left}
+.cmp thead th{vertical-align:top;font-weight:500;padding:18px 10px}
+.cmp thead small{display:block;font:12px "DM Mono",monospace;letter-spacing:1px;color:var(--muted)}
+.cmp thead strong{display:block;font-size:18px;font-weight:700}
+.cmp thead span{display:block;font-size:12px;color:var(--muted)}
+.cmp th.mkt{width:9%;vertical-align:bottom;font-size:12px;color:#5F7270}
+.cmp th.hero-col{background:#FFF1E2;box-shadow:inset 0 3px var(--act)}
+.cmp th.pqc{background:var(--ink);color:#fff}
+.cmp th.pqc small{color:var(--eb-dark)}.cmp th.pqc span{color:#C9DEDB}
+.tag{display:inline-block;margin-top:6px;font:500 11px "DM Mono",monospace;padding:2px 8px;border-radius:11px;background:#9ED6C4;color:var(--ink)}
+.grp td{background:#EEF3F2;color:var(--brand);font-weight:700;font-size:13px}
+.grp td:first-child{padding:0}
+.grp button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:12px 10px;cursor:pointer;font-weight:700;font-size:15px;color:var(--text)}
+.grp button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.grp button i{font-style:normal;color:var(--brand);width:12px}
+.grp button small{font-weight:400;font-size:13px;color:#5F7270}
+.grp td.n{color:#5F7270}
+tbody[data-group]{display:none;color:var(--brand);font-weight:700}
+tbody[data-group].open{display:table-row-group}
+tbody[data-group] td:first-child{color:var(--text);font-weight:400;padding-left:24px}
+td.n{color:#A9B7B5}
+td.q{background:#F1F5F4}
+.price td{background:var(--warm);color:var(--brand);font-weight:700;font-size:14px;padding:16px 10px}
+.price td:first-child{color:var(--text)}
+.price td span{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.pick td{border-bottom:0;padding:14px 8px}
+.pick a{display:block;padding:8px 4px;font-size:14px;text-decoration:none;box-shadow:inset 0 0 0 1px var(--brand);color:var(--brand)}
+.pick a.btn{box-shadow:none;color:#fff}
+.swipe{display:none;font-size:13px;color:var(--muted);margin:0 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;font-size:13px;color:var(--muted)}
+.legend b{color:var(--brand)}
+.addon{margin-top:16px;background:#fff;padding:14px 20px;font-size:15px}
+
+/* finance */
+.dark ul{margin:0;padding-left:20px;color:#E3F1EF}
+.dark .btn{margin-top:32px}
+
+/* faq */
+.faq{max-width:900px}
+details{background:var(--warm);margin-bottom:4px}
+summary{cursor:pointer;font-size:18px;padding:18px 20px}
+details p{margin:0;padding:0 20px 18px}
+
+/* why */
+.card{background:#fff;padding:32px}
+.card.dark{background:var(--ink)}
+.card h2{font-size:28px;margin-bottom:20px}
+.points{display:flex;flex-direction:column;gap:16px;font-size:15px}
+.points b{display:block;font-size:16px;font-weight:700}
+.card.dark .points{color:#E3F1EF}.card.dark .points b{color:#fff}
+
+/* book */
+#book p{color:#E3F1EF}
+#book .contact{color:var(--pale);font-size:14px;margin-top:20px}
+#book .creds{margin-top:28px;font:13px/1.9 "DM Mono","Noto Sans TC",monospace;color:var(--pale)}
+form{background:#fff;color:var(--text);padding:40px;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+form .full{grid-column:1/-1}
+form label{font-size:14px;color:#1B5162}
+form label i{color:#B3261E;font-style:normal}
+input[type=text],input[type=email],input[type=tel],select{display:block;width:100%;height:42px;margin-top:4px;padding:0 12px;border:1px solid #86989E;border-radius:0;font:inherit;background:#fff}
+input:focus,select:focus{outline:2px solid var(--brand);outline-offset:0}
+.chk{display:flex;gap:8px;align-items:center;color:var(--text)}
+form .btn{height:54px;font-size:16px}
+#book form .note{font-size:12px;color:var(--muted);margin:0}
+.sticky{display:none}
+footer{border-top:1px solid #1E4442;background:var(--ink);color:#90A5B1;font-size:13px;padding:24px 0}
+
+@media (max-width:1000px){.hero-art{position:relative;inset:auto;width:100%;max-width:none}.hero .wrap{padding-top:56px;padding-bottom:64px}}
+@media (max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr)}nav a:not(.btn){display:none}}
+@media (max-width:560px){.g4,form{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:34px}h2{font-size:28px}.band{padding:56px 0}form{padding:24px}.logo small{display:none}.swipe{display:block}
+.sticky{display:block;position:fixed;left:0;right:0;bottom:0;z-index:10;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--ink);box-shadow:0 -4px 16px rgba(0,0,0,.2);transition:transform .2s}.sticky .btn{display:block}.sticky.hide{transform:translateY(110%)}body{padding-bottom:72px}.hs .t{display:none}.hs>span{padding:5px}.hs em{width:10px}}
+@media (prefers-reduced-motion:reduce){.hs>span{transition:none}.hs i::after{animation:none;opacity:0}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+<div class="logo">SECURE VECTORS<small>安律國際・資安檢測方案（香港）</small></div>
+<nav><a href="../tw/">台灣版</a><a href="#plans">方案比較</a><a href="#finance">金融・保險專案</a><a href="#faq">常見問答</a><a class="btn" href="#book">預約現況檢視</a></nav>
+</div></header>
+
+<section class="hero">
+<div class="hero-art">
+<img src="hero.jpg" alt="由外而內三層的資安檢測示意：外圍防線、中層系統與裝置、核心程式碼，上方為後量子密碼鎖">
+<a class="hs" href="#plans" style="left:50%;top:76%" aria-label="01 外部防線：從網路上看得到的入口"><i></i><em></em><span><b>01</b><span class="t">外部防線</span></span></a>
+<a class="hs l" href="#plans" style="left:36%;top:57%" aria-label="02 實戰驗證：登入後的系統與裝置"><i></i><em></em><span><b>02</b><span class="t">實戰驗證</span></span></a>
+<a class="hs" href="#plans" style="left:51%;top:44%" aria-label="03 原碼深度：程式碼與開源元件"><i></i><em></em><span><b>03</b><span class="t">原碼深度</span></span></a>
+<a class="hs" href="#plans" style="left:51%;top:23%" aria-label="後量子密碼盤點：加密演算法與憑證"><i></i><em></em><span><b>Q</b><span class="t">PQC 盤點</span></span></a>
+</div>
+<div class="wrap"><div class="hero-copy">
+<p class="eb">Security Testing Plans</p>
+<h1>AI 先掃一遍，<wbr>顧問逐項確認</h1>
+<p class="sub">在攻擊者之前找到弱點</p>
+<p>由 PCI SSC 認可的 ASV 與 ISO/IEC 17025 認證實驗室執行。<br>報告對應 PCI DSS 與 ISO 27001。</p>
+<p class="hint">點選右圖的標記，看每個方案檢測的是哪一層。</p>
+<div class="cta"><a class="btn" href="#book">預約 30 分鐘現況檢視</a><a class="btn ghost" href="#plans">比較方案</a></div>
+</div></div>
+</section>
+
+<section class="proof"><div class="wrap g4">
+<div><b>PCI SSC 認可 ASV</b><span>掃描報告可作為 PCI DSS 證據</span></div>
+<div><b>PCI QSAC 稽核資格</b><span>檢測項目對準稽核要求</span></div>
+<div><b>ISO/IEC 17025 實驗室</b><span>檢測方法與報告品質經認證</span></div>
+<div><b>每年 300+ 家企業</b><span>完成 PCI DSS 驗證</span></div>
+</div></section>
+
+<section id="plans" class="band warm"><div class="wrap">
+<p class="eb">Plans</p>
+<h2>方案比較</h2>
+<a class="asv" href="#book"><span><b>做過政府免費 AI 保安掃描？</b>下一步是全年持續檢測，由技術顧問逐項確認、修完再複掃。</span><strong>預約現況檢視 →</strong></a>
+<div class="bar"><p>三個方案皆內含 ASV 季度掃描，由外而內，越往右檢測越深入。點選分類可展開細項。</p><button type="button" class="tbtn" id="toggleAll">全部展開</button></div>
+<p class="swipe">左右滑動看各方案 →</p>
+<div class="tablebox">
+<table class="cmp">
+<thead><tr>
+<th style="width:32%"></th>
+<th class="mkt">一般市售<br>檢測 *</th>
+<th><small>PERIMETER</small><strong>外部防線</strong><span>網路上看得到的入口</span></th>
+<th class="hero-col"><small>VALIDATE</small><strong>實戰驗證</strong><span>登入後的系統與裝置</span><em class="tag">有登入或付款功能</em></th>
+<th><small>SOURCE</small><strong>原碼深度</strong><span>程式碼與開源元件</span><em class="tag">Continuous Compliance</em></th>
+<th class="pqc"><small>QUANTUM-READY</small><strong>PQC 盤點</strong><span>可單獨購買或加購</span></th>
+</tr></thead>
+
+<tbody class="grp"><tr><td><button type="button" data-toggle="scan" aria-expanded="false"><i>▸</i>弱點掃描<small>6 項</small></button></td><td class="n">部分</td><td>5／6</td><td>5／6</td><td>6／6</td><td></td></tr></tbody>
+<tbody data-group="scan">
+<tr><td>PCI SSC 認可 ASV 掃描</td><td class="n">—</td><td>✓</td><td>✓</td><td>✓</td><td></td></tr>
+<tr><td>每季掃描（全年 4 次，3 個 IP／網域）</td><td class="n">—</td><td>✓</td><td>✓</td><td>✓</td><td></td></tr>
+<tr><td>每月掃描</td><td class="n">—</td><td>＋</td><td>＋</td><td>✓</td><td></td></tr>
+<tr><td>ASV 顧問人工審核結果</td><td class="n">△</td><td>✓</td><td>✓</td><td>✓</td><td></td></tr>
+<tr><td>每次掃描含 1 次複掃</td><td class="n">△</td><td>✓</td><td>✓</td><td>✓</td><td></td></tr>
+<tr><td>網站 TLS 與組態檢查</td><td class="n">✓</td><td>✓</td><td>✓</td><td>✓</td><td></td></tr>
+</tbody>
+
+<tbody class="grp"><tr><td><button type="button" data-toggle="pen" aria-expanded="false"><i>▸</i>滲透測試<small>3 項</small></button></td><td class="n">—</td><td>—</td><td>2／3</td><td>3／3</td><td></td></tr></tbody>
+<tbody data-group="pen">
+<tr><td>網站／App 灰箱測試（使用一般帳號）</td><td class="n">—</td><td class="n">—</td><td>✓</td><td>✓</td><td></td></tr>
+<tr><td>網段隔離測試</td><td class="n">—</td><td class="n">—</td><td>✓</td><td>✓</td><td></td></tr>
+<tr><td>白箱測試（提供程式碼與架構）</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>✓</td><td></td></tr>
+</tbody>
+
+<tbody class="grp"><tr><td><button type="button" data-toggle="code" aria-expanded="false"><i>▸</i>原始碼分析（Black Duck）<small>3 項</small></button></td><td class="n">—</td><td>—</td><td>—</td><td>3／3</td><td></td></tr></tbody>
+<tbody data-group="code">
+<tr><td>原始碼漏洞分析</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>✓</td><td></td></tr>
+<tr><td>開源元件與授權風險分析</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>✓</td><td></td></tr>
+<tr><td>SBOM 軟體物料清單</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>✓</td><td></td></tr>
+</tbody>
+
+<tbody class="grp"><tr><td><button type="button" data-toggle="pqc" aria-expanded="false"><i>▸</i>後量子密碼<small>3 項</small></button></td><td class="n">—</td><td>可加購</td><td>可加購</td><td>可加購</td><td class="q">3／3</td></tr></tbody>
+<tbody data-group="pqc">
+<tr><td>找出量子脆弱演算法（RSA、ECC 等）</td><td class="n">—</td><td>＋</td><td>＋</td><td>＋</td><td class="q">✓</td></tr>
+<tr><td>密碼技術清冊（可用於 PCI DSS 12.3.3）</td><td class="n">—</td><td>＋</td><td>＋</td><td>＋</td><td class="q">✓</td></tr>
+<tr><td>遷移優先順序建議</td><td class="n">—</td><td>＋</td><td>＋</td><td>＋</td><td class="q">✓</td></tr>
+</tbody>
+
+<tbody class="grp"><tr><td><button type="button" data-toggle="comp" aria-expanded="false"><i>▸</i>合規對應<small>5 項</small></button></td><td class="n">部分</td><td>2／5</td><td>4／5</td><td>5／5</td><td class="q">1／5</td></tr></tbody>
+<tbody data-group="comp">
+<tr><td>報告標明 PCI DSS 條文</td><td class="n">—</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>PCI DSS 第 11 條差距報告</td><td class="n">—</td><td class="n">—</td><td>✓</td><td>✓</td><td></td></tr>
+<tr><td>ISO 27001 快速自評</td><td class="n">△</td><td>✓</td><td>✓</td><td>✓</td><td></td></tr>
+<tr><td>ISO 27001 技術控制差距分析</td><td class="n">—</td><td class="n">—</td><td>✓</td><td>✓</td><td></td></tr>
+<tr><td>ISO 27001 完整差距分析與適用性聲明草稿</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>✓</td><td></td></tr>
+</tbody>
+
+<tbody class="grp"><tr><td><button type="button" data-toggle="svc" aria-expanded="false"><i>▸</i>服務<small>2 項</small></button></td><td class="n">部分</td><td>1＋加購</td><td>1＋加購</td><td>1＋加購</td><td class="q">1／2</td></tr></tbody>
+<tbody data-group="svc">
+<tr><td>QSA 報告解說</td><td class="n">—</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>社交工程演練</td><td class="n">△</td><td>＋</td><td>＋</td><td>＋</td><td></td></tr>
+</tbody>
+
+<tbody>
+<tr class="price"><td>價格</td><td></td><td>HK$7,800／年<span>3 個 IP／網域</span></td><td>HK$38,800 起／年<span>1 個網站或 App 起</span></td><td>HK$88,000 起／年<span>免費界定範圍</span></td><td>依範圍報價<span>免費界定範圍</span></td></tr>
+<tr class="pick"><td></td><td></td><td><a href="#book" data-plan="外部防線">選外部防線</a></td><td><a class="btn" href="#book" data-plan="實戰驗證">選實戰驗證</a></td><td><a href="#book" data-plan="原碼深度">選原碼深度</a></td><td><a href="#book" data-plan="PQC 盤點">選 PQC 盤點</a></td></tr>
+</tbody>
+</table>
+</div>
+<div class="legend"><span><b>✓</b> 包含</span><span><b>＋</b> 可加購</span><span><b>△</b> 部分提供</span><span><b>—</b> 不包含</span><span>* 一般市售檢測：免費健檢、一般弱點掃描與綜合套餐，依公開資訊整理</span></div>
+<div class="addon"><b>其他加購：</b>內網滲透測試、加測網站或 App、ISO 27001 導入輔導（另案報價）</div>
+</div></section>
+
+<section id="finance" class="band dark"><div class="wrap">
+<p class="eb">Finance &amp; Insurance</p>
+<h2>金融・保險專案</h2>
+<p class="lead" style="margin-bottom:28px">適用銀行、證券、儲值支付、一般保險與人壽保險。依你的系統與監管機構要求，把檢測、ISO 27001 與後量子密碼放進同一份計畫。</p>
+<div class="g2">
+<ul><li>網路投保平台、App、API 滲透測試</li><li>保費刷卡流程的 ASV 掃描與 PCI DSS 範圍檢視</li><li>保險中介人、系統商等外判服務商的資安評估</li></ul>
+<ul><li>ISO 27001 差距分析</li><li>密碼技術清冊與後量子密碼遷移路線圖</li><li>資安長向董事會報告用的年度檢測摘要</li></ul>
+</div>
+<a class="btn" href="#book" data-plan="金融・保險專案">洽詢金融・保險專案</a>
+</div></section>
+
+<section id="faq" class="band"><div class="wrap faq">
+<p class="eb">FAQ</p>
+<h2 style="margin-bottom:28px">常見問答</h2>
+<details><summary>和政府免費 AI 保安掃描有甚麼不同？</summary><p>政府計劃是一次性掃描，修補由機構自行處理。我們的方案全年四次 PCI SSC 認可 ASV 掃描，技術顧問逐項確認、排除誤報，QSA 解說修補順序，修完再複掃。</p></details>
+<details><summary>只需要 ASV 掃描，一定要買方案嗎？</summary><p>不用。可以只做 ASV 季度掃描，請與我們聯絡報價。</p></details>
+<details><summary>三個方案怎麼選？</summary><p>只想掌握對外暴露的風險，選外部防線。準備做 PCI DSS，或系統有登入、付款功能，選實戰驗證。自行開發系統、要檢視程式碼與開源元件，選原碼深度。不確定就先預約現況檢視。</p></details>
+<details><summary>「依範圍報價」看哪些因素？</summary><p>ASV 掃描預設含 3 個 IP 或網域，超出的 IP 或網域另計。滲透測試與原碼分析依系統、網址與 App 數量，以及程式碼規模計價；我們先免費界定範圍，再提供正式報價。</p></details>
+<details><summary>ASV 掃描沒有通過怎麼辦？</summary><p>每次掃描含 1 次複掃。我們會說明未通過的項目與修補方向，修完後複掃；需要更多掃描次數，可再與我們確認。</p></details>
+<details><summary>多久可以拿到報告？</summary><p>ASV 報告在確認掃描目標後，一般 7–10 個工作天交付。滲透測試與原碼分析依範圍而定，時程在範圍界定時確認。</p></details>
+<details><summary>需要準備哪些資料？</summary><p>外部防線：網址與對外 IP。實戰驗證：再加測試帳號。原碼深度：再加原始碼存取權限與架構文件。</p></details>
+<details><summary>檢測期間會影響營運嗎？</summary><p>檢測時段與範圍會事先和你確認，避開營運高峰，檢測期間保持聯繫。</p></details>
+<details><summary>報告可以交給稽核員、客戶或保險公司嗎？</summary><p>可以。報告由 ISO/IEC 17025 認證實驗室出具，並標明對應的 PCI DSS 與 ISO 27001 條文。</p></details>
+<details><summary>做完能保證通過 PCI DSS 或 ISO 27001 嗎？</summary><p>不保證。報告會列出目前的差距與修補順序；是否通過取決於修補結果與正式驗證。</p></details>
+<details><summary>PQC 盤點可以單獨買嗎？</summary><p>可以單獨購買，也可以加購在任一方案。已在做 PCI DSS 的企業，密碼技術清冊可同時用於 12.3.3 的年度檢視。</p></details>
+</div></section>
+
+<section class="band stone"><div class="wrap g2">
+<div class="card">
+<p class="eb">Why Now</p>
+<h2>為什麼現在就要做？</h2>
+<div class="points">
+<div><b>攻擊者找漏洞的速度變快了</b>AI 讓已知漏洞更快被找到、被利用。越早發現，修補的空窗越短。</div>
+<div><b>客戶與合作夥伴開始要報告</b>委外廠商和系統介接是常見破口，越來越多客戶在合作前要求第三方檢測報告。</div>
+<div><b>合規時程已經開始</b>PCI DSS 要求每季掃描與年度滲透測試；金融機構也開始盤點後量子密碼。</div>
+</div>
+</div>
+<div class="card dark">
+<p class="eb">Why Secure Vectors</p>
+<h2>為什麼找我們？</h2>
+<div class="points">
+<div><b>AI 檢測，顧問逐項確認</b>AI 先大範圍找出可能的弱點，再由技術顧問逐項驗證、排除誤報，報告只留下真正要修的項目。</div>
+<div><b>檢測與稽核由同一團隊負責</b>我們同時是 PCI QSAC 稽核機構與 ISO/IEC 17025 實驗室，報告一開始就照稽核要看的方式寫。</div>
+<div><b>掃描報告直接可用</b>PCI SSC 認可 ASV 出具的報告，可直接作為 PCI DSS 證據，不必再找第二家重掃。</div>
+<div><b>不只交報告</b>QSA 解說結果、排出修補順序、修完再複測。每年協助 300+ 家企業完成 PCI DSS 驗證。</div>
+<div><b>稽核只有 3 天，我們陪你 365 天</b>檢測完成後，可銜接正式驗證與 SecuCollab 年度合規代管。</div>
+</div>
+</div>
+</div></section>
+
+<section id="book" class="band dark"><div class="wrap g2">
+<div>
+<p class="eb">Book a Review</p>
+<h2 style="margin-bottom:12px">預約 30 分鐘現況檢視</h2>
+<p>告訴我們你的系統概況，我們建議最適合的方案，先免費界定範圍，再提供正式報價。</p>
+<p class="contact">信箱：service@securevectors.com</p>
+<p class="creds">PCI SSC 認可 ASV ・ PCI QSAC<br>ISO/IEC 17025 認證實驗室<br>每年 300+ 家企業完成 PCI DSS 驗證</p>
+</div>
+<form id="bookForm">
+<label>姓名 <i>*</i><input type="text" name="姓名" required autocomplete="name"></label>
+<label>公司名稱 <i>*</i><input type="text" name="公司" required autocomplete="organization"></label>
+<label>公司 Email <i>*</i><input type="email" name="Email" required autocomplete="email"></label>
+<label>電話<input type="tel" name="電話" autocomplete="tel"></label>
+<label>產業<select name="產業"><option>電商／支付</option><option>金融</option><option>保險</option><option>其他</option></select></label>
+<label>有興趣的方案<select name="方案" id="planSel"><option>還不確定</option><option>外部防線</option><option>實戰驗證</option><option>原碼深度</option><option>PQC 盤點</option><option>金融・保險專案</option></select></label>
+<label class="chk full"><input type="checkbox" name="處理信用卡資料" value="是">有處理信用卡資料</label>
+<label class="chk full"><input type="checkbox" name="ISO 27001" value="已取得或導入中">已取得或正在導入 ISO 27001</label>
+<button type="submit" class="btn full">預約免費現況檢視</button>
+<p class="note full">專人將於一個工作天內回覆。檢測結果用於了解現況與差距，不代表保證通過任何驗證。</p>
+</form>
+</div></section>
+
+<div class="sticky" id="sticky"><a class="btn" href="#book">預約 30 分鐘現況檢視</a></div>
+
+<footer><div class="wrap">© 安律國際資訊技術股份有限公司 Secure Vectors</div></footer>
+
+<script>
+(function(){
+  var btns=[].slice.call(document.querySelectorAll('[data-toggle]')),ta=document.getElementById('toggleAll');
+  function set(b,open){
+    document.querySelector('[data-group="'+b.dataset.toggle+'"]').classList.toggle('open',open);
+    b.setAttribute('aria-expanded',open);
+    b.querySelector('i').textContent=open?'▾':'▸';
+  }
+  function allOpen(){return btns.every(function(b){return b.getAttribute('aria-expanded')==='true';});}
+  function sync(){ta.textContent=allOpen()?'全部收合':'全部展開';}
+  btns.forEach(function(b){b.addEventListener('click',function(){set(b,b.getAttribute('aria-expanded')!=='true');sync();});});
+  ta.addEventListener('click',function(){var o=!allOpen();btns.forEach(function(b){set(b,o);});sync();});
+
+  // plan buttons preselect the form
+  var sel=document.getElementById('planSel');
+  [].forEach.call(document.querySelectorAll('[data-plan]'),function(a){a.addEventListener('click',function(){sel.value=a.dataset.plan;});});
+
+  // hide the mobile bar while the hero buttons or the form are on screen
+  var bar=document.getElementById('sticky'),seen=new Set();
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?seen.add(e.target):seen.delete(e.target);});bar.classList.toggle('hide',seen.size>0);});[document.querySelector('.hero .cta'),document.getElementById('book')].forEach(function(el){io.observe(el);});}
+
+  // shortcut: opens the visitor's mail app; replace with a form endpoint or CRM before ad traffic
+  document.getElementById('bookForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var lines=[];
+    new FormData(this).forEach(function(v,k){if(v)lines.push(k+'：'+v);});
+    location.href='mailto:service@securevectors.com?subject='+encodeURIComponent('香港｜預約現況檢視｜'+sel.value)+'&body='+encodeURIComponent(lines.join('\n'));
+  });
+})();
+</script>
+</body>
+</html>
