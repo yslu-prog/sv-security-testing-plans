@@ -65,6 +65,19 @@ nav a:not(.btn){text-decoration:none;color:var(--text)}
 .proof b{display:block;font-weight:500}
 .proof span{font-size:14px;color:var(--pale)}
 
+/* certificate */
+.certs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:32px}
+.cert{background:var(--warm);padding:28px;border-top:3px solid var(--brand)}
+.cert.main{background:var(--ink);color:#fff;border-top-color:var(--act)}
+.cert small{display:block;font:12px "DM Mono",monospace;letter-spacing:1px;text-transform:uppercase;color:var(--eb);margin-bottom:8px}
+.cert.main small{color:var(--eb-dark)}
+.cert h3{font-size:20px;margin-bottom:10px}
+.cert p{margin:0;font-size:15px;color:var(--muted)}
+.cert.main p{color:#E3F1EF}
+#cert .lead{max-width:none}
+.fine{margin:20px 0 0;font-size:13px;color:var(--muted)}
+@media (max-width:900px){.certs{grid-template-columns:minmax(0,1fr)}}
+
 /* plans */
 .asv{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;margin:28px 0 20px;padding:16px 20px;background:#fff;border-left:4px solid var(--brand);text-decoration:none;color:var(--text)}
 .asv strong{color:var(--brand);font-weight:500}
@@ -152,7 +165,7 @@ footer{border-top:1px solid #1E4442;background:var(--ink);color:#90A5B1;font-siz
 
 <header><div class="wrap">
 <div class="logo">SECURE VECTORS<small>安律國際・資安檢測方案</small></div>
-<nav><a href="../hk/">香港版</a><a href="#plans">方案比較</a><a href="#finance">金融・產險專案</a><a href="#faq">常見問答</a><a class="btn" href="#book">預約現況檢視</a></nav>
+<nav><a href="../hk/">香港版</a><a href="#plans">資安檢測方案</a><a href="#finance">金融・產險專案</a><a href="#faq">常見問答</a><a class="btn" href="#book">預約現況檢視</a></nav>
 </div></header>
 
 <section class="hero">
@@ -180,9 +193,21 @@ footer{border-top:1px solid #1E4442;background:var(--ink);color:#90A5B1;font-siz
 <div><b>每年 300+ 家企業</b><span>完成 PCI DSS 驗證</span></div>
 </div></section>
 
+<section id="cert" class="band"><div class="wrap">
+<p class="eb">Certificate</p>
+<h2>檢測完成，拿到一份可以出示的證明</h2>
+<p class="lead">修補並複測通過後，由 ISO/IEC 17025 認證實驗室發給資安檢測證書。可以附在投標文件，或交給客戶與保險公司。</p>
+<div class="certs">
+<div class="cert main"><small>Certificate of Testing</small><h3>資安檢測證書</h3><p>修補並複測通過後發給，載明受測系統、檢測項目、檢測方法與日期。</p></div>
+<div class="cert"><small>Attestation of Scan Compliance</small><h3>ASV 掃描合規證明</h3><p>季度掃描通過時由 ASV 出具，可直接作為 PCI DSS 外部掃描的證據。</p></div>
+<div class="cert"><small>Test Report</small><h3>檢測報告</h3><p>列出每個弱點的風險等級與修補建議，並標明對應的 PCI DSS 與 ISO 27001 條文。</p></div>
+</div>
+<p class="fine">證書說明的是檢測範圍內、檢測當時的結果，不等同 PCI DSS 合規驗證或 ISO 27001 認證。</p>
+</div></section>
+
 <section id="plans" class="band warm"><div class="wrap">
 <p class="eb">Plans</p>
-<h2>方案比較</h2>
+<h2>資安檢測方案</h2>
 <a class="asv" href="https://www.securevectors.com/zh-hant/pci-asv-buy-online"><span><b>只需要 PCI ASV 掃描？</b>線上直接購買，季度方案 NT$12,000／年起</span><strong>前往購買 →</strong></a>
 <div class="bar"><p>三個方案皆內含 ASV 季度掃描，由外而內，越往右檢測越深入。點選分類可展開細項。</p><button type="button" class="tbtn" id="toggleAll">全部展開</button></div>
 <p class="swipe">左右滑動看各方案 →</p>
